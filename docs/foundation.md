@@ -1,0 +1,5 @@
+# Foundation choices
+
+[OpenDSM EEmeter](https://opendsm.energy/dev/documentation/eemeter/) and its hourly model are sensible follow-on benchmarks for weather-aware analyses on verified intervention data. Its published methodology fits an hourly model with occupancy and temperature structure and needs a larger aligned modeling workflow. This release instead uses an intentionally narrow same-hour/week median per the project contract, with a same-input mean comparator. It does not claim OpenDSM compliance or report an unrun OpenDSM comparison.
+
+Python csv, datetime, decimal and statistics are sufficient for a single pinned meter, auditable time normalization, exact decimal inputs and straightforward estimates. pandas, NumPy and statsmodels become useful when co-fitting multiple meters or weather features; using them here would add runtime downloads without improving this narrow inference. Semantic tables and inline SVG permit accessible plots without loading Plotly. Standard-library unittest is available in a clean Python environment; pytest can discover the same tests independently if installed.

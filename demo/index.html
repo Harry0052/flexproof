@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Replay measured commercial electricity against a transparent historical baseline.">
+<title>FlexProof | Meter evidence replay</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to replay</a>
+<header class="shell nav"><a class="brand" href="./"><span aria-hidden="true">FP</span> FlexProof</a><a download href="flexproof-source.zip">Download source</a></header>
+<main id="main" class="shell">
+<section class="hero"><div><p class="label">Electricity baseline replay</p><h1>What did the meter actually show?</h1><p>Compare measured hourly electricity with a baseline drawn entirely from earlier weeks. Inspect every interval and see how large the difference is against past baseline error.</p></div><aside><strong>Single building</strong><br>BDG2 · <span id="meter">Panther_office_Catherine</span><br><span id="record-count">Measured electricity</span></aside></section>
+<p role="status" id="loading">Loading the public meter evidence…</p>
+<div id="report" hidden>
+<section class="board" aria-labelledby="replay-title">
+<div class="titlebar"><div><p class="label">Observed window</p><h2 id="replay-title">Replay an event window</h2></div><label>Recorded window<select id="window"></select></label></div>
+<p id="scope" class="scope"></p>
+<div id="outcome" class="callout" role="status"></div>
+<div class="metrics" id="metrics"></div>
+<div class="chart-wrap"><div class="key"><span>Historical median</span><span>Measured electricity</span></div><svg id="chart" viewBox="0 0 750 226" role="img" aria-labelledby="plot-title plot-desc"></svg></div>
+<div class="table-scroll"><table><caption>Measured and estimated energy at each interval start</caption><thead><tr><th scope="col">Start</th><th scope="col">Baseline</th><th scope="col">Measured</th><th scope="col">Signed difference</th></tr></thead><tbody id="intervals"></tbody></table></div>
+<div class="links"><a id="export" download>Download interval CSV</a><a href="evidence.json" download>Download replay evidence JSON</a></div>
+</section>
+<section class="board" aria-labelledby="credibility-title"><p class="label">Baseline quality</p><h2 id="credibility-title">How well does it replay the past?</h2><div id="quality"></div><details id="training"><summary>Inspect the frozen baseline inputs</summary><p>These source readings predate the selected window. Missing and duplicated candidate intervals are omitted.</p><div id="history"></div></details></section>
+</div>
+<noscript><p>JavaScript is required to explore. The <a href="evidence.json">replay evidence</a> can be downloaded directly.</p></noscript>
+<section class="notes"><h2>Read the estimate in context</h2><p>The three demonstration windows are historical periods, not documented demand-response dispatches. A positive difference means measured energy was below the model estimate; a negative value means it was above. Neither proves a controlled reduction or supports payment, attribution, or program enrollment.</p><p>Meter data: Miller et al., <a href="https://doi.org/10.1038/s41597-020-00712-x">Building Data Genome Project 2</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Timestamp labels are shown as published. FlexProof code: MIT.</p></section>
+</main><footer class="shell">FlexProof · Retrospective analysis, not a dispatch or settlement tool.</footer>
+</body></html>

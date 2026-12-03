@@ -1,0 +1,7 @@
+[project]
+name = "flexproof"
+version = "0.1.0"
+description = "Replay one measured electricity meter against a declared historical baseline."
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []

@@ -1,0 +1,3 @@
+# Architecture
+
+The stream download verifies the immutable Git LFS payload before use. The CSV loader checks top-of-hour labels and strips no populated measurement. Explicitly blank source cells are missing. The evaluator anchors a half-open event at the chosen start, records duplicate and absent inputs, and fits independent chronological models for the target and each historical placebo. The evidence JSON includes each fitted observation used in each target interval plus placebo predictions and measurements to reproduce error diagnostics. A pure static app reads the generated JSON and links fixed-window CSV files. There is no upload service, server-side data retention, billing or connection to a live meter.
