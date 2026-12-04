@@ -1,6 +1,6 @@
 .PHONY: build verify demo
 build:
-	PYTHONPATH=src python3 scripts/build_site.py
+	PYTHONPATH=src python3 scripts/build_site.py --base /
 	python3 scripts/source_zip.py
 
 verify: build

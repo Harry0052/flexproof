@@ -2,8 +2,10 @@ import json
 import statistics
 import unittest
 from datetime import datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
+from flexproof.finding import finding_copy, placebo_severity
 from flexproof.replay import METER, assess, extract, valid_hour
 
 
@@ -64,6 +66,37 @@ class ReplayContract(unittest.TestCase):
         self.assertEqual(second - first, timedelta(hours=1))
         with self.assertRaises(ValueError):
             valid_hour("2024-11-03T01:00:00", "UTC")
+
+    def test_headline_matches_placebo_errors(self):
+        window = self.evidence["windows"][0]
+        delta = abs(Decimal(str(window["summary"]["signed_delta_kwh"])))
+        counted = sum(
+            abs(Decimal(str(row["total_error_kwh"]))) >= delta
+            for row in window["diagnostics"]["placebos"]
+        )
+        stats = placebo_severity(window)
+        headline = self.evidence["headline"]
+        self.assertEqual(counted, 9)
+        self.assertEqual(len(window["diagnostics"]["placebos"]), 16)
+        self.assertEqual(stats["placebos_at_least_as_large"], counted)
+        self.assertEqual(stats["placebo_windows"], 16)
+        self.assertFalse(stats["direction_robust"])
+        self.assertEqual(headline["count_label"], "9 of 16")
+        self.assertEqual(headline["placebos_at_least_as_large"], 9)
+        self.assertEqual(headline["metered_hours"], 14155)
+        copy = finding_copy(stats, self.evidence["meter"], self.evidence["metered_hours"])
+        self.assertEqual(copy["body"], headline["body"])
+        self.assertIn("the sign is not robust", headline["body"])
+        self.assertIn("+21.5641 kWh", headline["body"])
+        self.assertEqual(headline["facts"][3]["value"], "9.1578 vs 9.3695 kWh")
+        page = Path("dist/index.html").read_text()
+        self.assertIn('href="/"', page)
+        self.assertIn("9 of 16", page)
+        self.assertIn("Earlier Wednesday afternoons", page)
+        self.assertIn("+21.5641", page)
+        self.assertTrue((Path("dist") / "favicon.svg").is_file())
+        self.assertEqual(page.count("<circle "), 16)
+        self.assertIn(self.evidence["source_sha256"], page)
 
     def test_earlier_baseline_error_is_visible(self):
         window = self.evidence["windows"][0]
