@@ -1,7 +1,13 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const fmt = (value,unit='kWh') => value == null ? 'Unavailable' : value.toLocaleString('en-US',{maximumFractionDigits:2})+(unit?' '+unit:'');
-const signed = (value,unit) => value > 0 ? '+'+fmt(value,unit) : fmt(value,unit);
+const fmt = (value, unit='kWh', digits=4) => {
+  if (value == null) return 'Unavailable';
+  const places = digits ?? 4;
+  const text = value.toLocaleString('en-US', {minimumFractionDigits: places, maximumFractionDigits: places});
+  if (!unit) return text;
+  return unit === '%' ? text + unit : `${text} ${unit}`;
+};
+const signed = (value, unit, digits) => value > 0 ? '+' + fmt(value, unit, digits) : fmt(value, unit, digits);
 const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const human= t => t.replace('T',' ').slice(0,16);
 function svg(tag,attributes,text) {
@@ -38,19 +44,37 @@ function tile(label,value) {
   tile.append(node('span',label),node('b',value));
   return tile;
 }
+function renderFinding(d) {
+  const h = d.headline;
+  if (!h) return;
+  $('finding-count').textContent = h.count_label;
+  $('finding-title').textContent = h.title;
+  $('finding-body').textContent = h.body;
+  $('finding-rows').textContent = h.rows_label;
+  $('finding-meter').textContent = h.meter;
+  $('finding-sha').textContent = d.source_sha256;
+  $('finding-facts').replaceChildren(...h.facts.map(item => {
+    const wrap = node('div');
+    wrap.append(node('dt', item.label), node('dd', item.value));
+    return wrap;
+  }));
+}
 function render(w,i){
   $('scope').textContent=`${human(w.start)} to ${human(w.end)} · ${w.complete_hours} of ${w.hours} observed hours · source clock`;
   const messages=$('outcome');
   const good=w.status==='available';
-  messages.classList.toggle('bad',!good);
-  messages.textContent=good?'Estimate available · Difference from baseline, not a verified curtailment.':
-    'Insufficient evidence · '+w.issues.map(e=>`${e.reason} at ${human(e.timestamp)}`).join('; ')+'.';
   const data=w.summary;
   const range=data?.historical_error_sensitivity_kwh;
+  const crosses = range && range[0] < 0 && range[1] > 0;
+  messages.classList.toggle('bad',!good);
+  messages.textContent = good
+    ? 'Estimate available · Difference from baseline, not a verified curtailment.' +
+      (crosses ? ' The sensitivity range crosses zero, so the sign is not robust.' : '')
+    : 'Insufficient evidence · ' + w.issues.map(e => `${e.reason} at ${human(e.timestamp)}`).join('; ') + '.';
   $('metrics').replaceChildren(
     tile('Signed energy difference',signed(data?.signed_delta_kwh,'kWh')),
     tile('Average demand difference',signed(data?.mean_delta_kw,'kW')),
-    tile('Past-error sensitivity',range?`${signed(range[0],'')} to ${signed(range[1],'kWh')}`:'Unavailable'),
+    tile('Past-error sensitivity', range ? `${signed(range[0], '', 5)} to ${signed(range[1], 'kWh', 5)}` : 'Unavailable'),
   );
   $('intervals').replaceChildren(...w.intervals.map(r=>{
     const tr=node('tr'),th=node('th',r.timestamp.slice(11,16));
@@ -78,13 +102,12 @@ function render(w,i){
   }));
 }
 fetch('evidence.json').then(r=>{if(!r.ok)throw Error('Missing data');return r.json();}).then(d=>{
-  if(d.schema!=='flexproof.evidence.v1'||!d.windows.length)throw Error('Unexpected schema');
-  $('meter').textContent=d.meter;
-  $('record-count').textContent=d.metered_hours.toLocaleString('en-US')+' measured hours in source series';
+  if(d.schema!=='flexproof.evidence.v1'||!d.windows.length||!d.headline)throw Error('Unexpected schema');
+  renderFinding(d);
   const select=$('window');
   select.replaceChildren(...d.windows.map((w,i)=>{const opt=node('option',w.label);opt.value=String(i);return opt;}));
   select.addEventListener('change',()=>render(d.windows[Number(select.value)],Number(select.value)));
   render(d.windows[0],0);
   $('report').hidden=false;
   $('loading').hidden=true;
-}).catch(()=>$('loading').textContent='Unable to load the evidence bundle. Start the local preview server rather than opening the file directly.');
+}).catch(()=>$('loading').textContent='The interval replay could not load evidence.json. The finding above is from this build. Serve the dist folder over HTTP rather than opening the file directly.');

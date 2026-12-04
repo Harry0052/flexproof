@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security
+    url: https://github.com/Harry0052/flexproof/security/advisories/new
+    about: Private vulnerability reports, once an admin has enabled GitHub private reporting. Do not attach private meter exports.

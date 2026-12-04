@@ -1,16 +1,46 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Replay measured commercial electricity against a transparent historical baseline.">
-<title>FlexProof | Meter evidence replay</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Replay one measured Building Data Genome 2 electricity meter against a same-hour baseline and see whether the difference survives the baseline's own historical error.">
+<title>FlexProof · __FINDING_COUNT__ earlier windows were at least this far off</title>
+<!-- Tokens are replaced by scripts/build_site.py. Serve dist/, not this file. -->
+<base href="__BASE_HREF__">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
 <body>
-<a class="skip" href="#main">Skip to replay</a>
-<header class="shell nav"><a class="brand" href="./"><span aria-hidden="true">FP</span> FlexProof</a><a download href="flexproof-source.zip">Download source</a></header>
+<a class="skip" href="#finding">Skip to the finding</a>
+<header class="nav">
+  <div class="shell nav-inner">
+    <a class="brand" href="./"><span aria-hidden="true">FP</span> FlexProof</a>
+    <p class="nav-note">Python 3.11 · static meter replay</p>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#replay">Replay</a>
+      <a href="evidence.json" download>Evidence JSON</a>
+      <a href="flexproof-source.zip" download>Source</a>
+    </nav>
+  </div>
+</header>
 <main id="main" class="shell">
-<section class="hero"><div><p class="label">Electricity baseline replay</p><h1>What did the meter actually show?</h1><p>Compare measured hourly electricity with a baseline drawn entirely from earlier weeks. Inspect every interval and see how large the difference is against past baseline error.</p></div><aside><strong>Single building</strong><br>BDG2 · <span id="meter">Panther_office_Catherine</span><br><span id="record-count">Measured electricity</span></aside></section>
-<p role="status" id="loading">Loading the public meter evidence…</p>
+<section class="finding" id="finding" aria-labelledby="finding-title">
+  <p class="label">Measured finding · Building Data Genome Project 2</p>
+  <p class="count" id="finding-count">__FINDING_COUNT__</p>
+  <h1 id="finding-title">__FINDING_TITLE__</h1>
+  <p class="lead" id="finding-body">__FINDING_BODY__</p>
+  <figure class="spread">
+    __FINDING_SVG__
+    <figcaption>Each dot is the total error of one earlier same-weekday window, in kWh. The marker is this window. Vertical stagger only separates overlapping dots.</figcaption>
+  </figure>
+  <dl class="facts" id="finding-facts">__FINDING_FACTS__</dl>
+  <p class="source" id="finding-source">Source: Miller et al., <a href="https://doi.org/10.1038/s41597-020-00712-x">The Building Data Genome Project 2</a>, Scientific Data (2020), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <span id="finding-rows">__FINDING_ROWS__</span> measured hours on <span id="finding-meter">Panther_office_Catherine</span>. These windows are historical reviews, not documented dispatches. Code is <a href="https://opensource.org/license/MIT">MIT</a>.</p>
+  <p class="pin">Pinned file SHA-256 <code id="finding-sha">__FINDING_SHA__</code></p>
+</section>
+<p role="status" id="loading">Loading the interval replay…</p>
 <div id="report" hidden>
-<section class="board" aria-labelledby="replay-title">
+<section class="board" id="replay" aria-labelledby="replay-title">
 <div class="titlebar"><div><p class="label">Observed window</p><h2 id="replay-title">Replay an event window</h2></div><label>Recorded window<select id="window"></select></label></div>
 <p id="scope" class="scope"></p>
 <div id="outcome" class="callout" role="status"></div>
@@ -21,7 +51,9 @@
 </section>
 <section class="board" aria-labelledby="credibility-title"><p class="label">Baseline quality</p><h2 id="credibility-title">How well does it replay the past?</h2><div id="quality"></div><details id="training"><summary>Inspect the frozen baseline inputs</summary><p>These source readings predate the selected window. Missing and duplicated candidate intervals are omitted.</p><div id="history"></div></details></section>
 </div>
-<noscript><p>JavaScript is required to explore. The <a href="evidence.json">replay evidence</a> can be downloaded directly.</p></noscript>
+<noscript><p>JavaScript is required for the window selector. The finding above and the <a href="evidence.json">replay evidence</a> are in the page as built.</p></noscript>
 <section class="notes"><h2>Read the estimate in context</h2><p>The three demonstration windows are historical periods, not documented demand-response dispatches. A positive difference means measured energy was below the model estimate; a negative value means it was above. Neither proves a controlled reduction or supports payment, attribution, or program enrollment.</p><p>Meter data: Miller et al., <a href="https://doi.org/10.1038/s41597-020-00712-x">Building Data Genome Project 2</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Timestamp labels are shown as published. FlexProof code: MIT.</p></section>
-</main><footer class="shell">FlexProof · Retrospective analysis, not a dispatch or settlement tool.</footer>
-</body></html>
+</main>
+<footer class="shell"><p>FlexProof · retrospective meter replay · not a dispatch or settlement tool.</p></footer>
+</body>
+</html>
